@@ -1,4 +1,4 @@
-<{foreachq item=citas from=$block name=lp}>
+<{foreach item=citas from=$block name=lp}>
 <{if $smarty.foreach.lp.first}>
 <ul style="list-style-type: none;"><{/if}>
     <li style="padding-left: 2em; text-indent: -2em;"><em><{$citas.quote}></em></li>

@@ -20,12 +20,13 @@
  * @link            http://xoops.org XOOPS
  */
 
+use Xmf\Request;
+
 require_once __DIR__ . '/header.php';
 $xoopsOption                  = (!isset($xoopsOption)) ? array() : $xoopsOption;
 $xoopsOption['template_main'] = 'randomquote_index.tpl';
 require_once $GLOBALS['xoops']->path('www/header.php');
 require_once $GLOBALS['xoops']->path('www/class/pagenav.php');
-xoops_load('xoopsrequest');
 
 $myts = MyTextSanitizer::getInstance();
 

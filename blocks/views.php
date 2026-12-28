@@ -63,8 +63,8 @@ function showRandomquoteBlockViews($options)
 
         case 'day':
             $criteria->add(new Criteria('quote_status', RandomquoteConstants::STATUS_ONLINE));
-            $criteria->add(new Criteria('create_date', strtotime(date('Y/m/d')), '>='));
-            $criteria->add(new Criteria('create_date', strtotime(date('Y/m/d')) + 86400, '<='));
+            $criteria->add(new Criteria('create_date', date('Y-m-d 00:00:00'), '>='));
+            $criteria->add(new Criteria('create_date', date('Y-m-d 23:59:59'), '<='));
             $criteria->setSort('create_date');
             $criteria->setOrder('ASC');
             //            $criteria->setSort('RAND()');

@@ -106,35 +106,25 @@ function xoops_module_update_randomquote(XoopsModule $module, $installedVersion 
         $foundCreate = $GLOBALS['xoopsDB']->getRowsNum($result);
         if (empty($foundCreate)) {
             // column doesn't exist, so try and add it
-            $success = $GLOBALS['xoopsDB']->queryF('ALTER TABLE ' . $GLOBALS['xoopsDB']->prefix('reandomquote_quotes') . ' ADD create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP AFTER quote_status');
+            $success = $GLOBALS['xoopsDB']->queryF('ALTER TABLE ' . $GLOBALS['xoopsDB']->prefix('randomquote_quotes') . ' ADD create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP AFTER quote_status');
             if (!$success) {
                 $module->setErrors(sprintf(_AM_RANDOMQUOTE_ERROR_COLUMN, 'create_date'));
                 ++$errors;
             }
         }
 
-        // change status to indicate quote waiting approval
-        $sql    = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('randomquote_quotes') . ' SET quote_status=2 WHERE `quote_waiting` > 0';
-        $result = $GLOBALS['xoopsDB']->queryF($sql);
-        if (!$result) {
-            $module->setErrors(_AM_RANDOMQUOTE_UPGRADEFAILED1);
-            ++$errors;
-        }
-
-        // change status to indicate quote online
-        $sql    = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('randomquote_quotes') . ' SET quote_status=1 WHERE `quote_online` > 0';
-        $result = $GLOBALS['xoopsDB']->queryF($sql);
-        if (!$result) {
-            $module->setErrors(_AM_RANDOMQUOTE_UPGRADEFAILED1);
-            ++$errors;
-        }
-
-        // drop the waiting and online columns
-        $sql    = sprintf('ALTER TABLE ' . $GLOBALS['xoopsDB']->prefix('randomquote_quotes') . ' DROP COLUMN `quote_waiting`,' . ' DROP COLUMN `quote_online`;');
-        $result = $GLOBALS['xoopsDB']->queryF($sql);
-        if (!$result) {
-            $module->setErrors(_AM_RANDOMQUOTE_UPGRADEFAILED1);
-            ++$errors;
+        // the old columns become the new status: 2 = waiting for approval, 1 = online
+        foreach (['quote_waiting' => 2, 'quote_online' => 1] as $column => $status) {
+            $table  = $GLOBALS['xoopsDB']->prefix('randomquote_quotes');
+            $result = $GLOBALS['xoopsDB']->queryF("SHOW COLUMNS FROM {$table} LIKE '{$column}'");
+            if (!$result || 0 === (int)$GLOBALS['xoopsDB']->getRowsNum($result)) {
+                continue;
+            }
+            if (!$GLOBALS['xoopsDB']->queryF("UPDATE {$table} SET quote_status={$status} WHERE `{$column}` > 0")
+                || !$GLOBALS['xoopsDB']->queryF("ALTER TABLE {$table} DROP COLUMN `{$column}`")) {
+                $module->setErrors(_AM_RANDOMQUOTE_UPGRADEFAILED1);
+                ++$errors;
+            }
         }
     }
 

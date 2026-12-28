@@ -40,7 +40,7 @@ class RandomquoteQuotes extends XoopsObject
         $this->initVar('quote', XOBJ_DTYPE_TXTAREA, null, true);
         $this->initVar('author', XOBJ_DTYPE_TXTAREA, null, false);
         $this->initVar('quote_status', XOBJ_DTYPE_INT, null, false, 10);
-        $this->initVar('create_date', XOBJ_DTYPE_INT, time(), false, 11);
+        $this->initVar('create_date', XOBJ_DTYPE_TXTBOX, date('Y-m-d H:i:s'), false, 19);
         $this->initVar('dohtml', XOBJ_DTYPE_INT, 1, false);
         $this->initVar('dosmiley', XOBJ_DTYPE_INT, 1, false);
         $this->initVar('doxcode', XOBJ_DTYPE_INT, 1, false);
