@@ -15,10 +15,27 @@
  * @author          Michael Beck (aka Mamba)
  */
 
-require_once __DIR__ . '/../../../mainfile.php';
-
+require_once dirname(dirname(dirname(__DIR__))) . '/mainfile.php';
 
 $op = \Xmf\Request::getCmd('op', '');
+
+if (in_array($op, ['load'], true)) {
+    // Only for administrators of this module
+    $sampleModule = xoops_getHandler('module')->getByDirname(basename(dirname(__DIR__)));
+    if (!is_object($sampleModule) || !is_object($GLOBALS['xoopsUser']) || !$GLOBALS['xoopsUser']->isAdmin($sampleModule->getVar('mid'))) {
+        redirect_header(XOOPS_URL . '/index.php', 3, _NOPERM);
+    }
+    // Ask first
+    if ('POST' !== \Xmf\Request::getMethod() || !\Xmf\Request::hasVar('ok', 'POST')) {
+        require_once XOOPS_ROOT_PATH . '/header.php';
+        xoops_confirm(['op' => $op, 'ok' => 1], 'index.php', 'Import sample data (will delete ALL current quotes)', _SUBMIT);
+        require_once XOOPS_ROOT_PATH . '/footer.php';
+        exit();
+    }
+    if (!$GLOBALS['xoopsSecurity']->check()) {
+        redirect_header('../admin/index.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+    }
+}
 
 switch ($op) {
     case 'load':

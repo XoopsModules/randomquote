@@ -43,8 +43,7 @@ $adminObject->addInfoBoxLine(sprintf(_AM_RANDOMQUOTE_QUOTES_WAITING, '<span clas
 $adminObject->displayNavigation(basename(__FILE__));
 
 xoops_loadLanguage('admin/modulesadmin', 'system');
-require_once __DIR__ . '/../testdata/index.php';
-$adminObject->addItemButton(_AM_SYSTEM_MODULES_INSTALL_TESTDATA, '__DIR__ . /../../testdata/index.php?op=load', 'add');
+$adminObject->addItemButton(_AM_SYSTEM_MODULES_INSTALL_TESTDATA, '../testdata/index.php?op=load', 'add');
 $adminObject->displayButton('left', '');
 
 $adminObject->displayIndex();
